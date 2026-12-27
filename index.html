@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savanna Fresh Foods — Live Cold-Chain BI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="view-mobile">
+  <div class="stage">
+    <div class="device-shell" id="deviceShell">
+      <!-- Subtle phone top bar visible only in mobile frame mode -->
+      <div class="phone-notch" aria-hidden="true">
+        <span class="notch-pill"></span>
+      </div>
+
+      <!-- GLOBAL HEADER -->
+      <header class="app-header">
+        <div class="header-top">
+          <div class="brand">
+            <span class="live-dot" aria-hidden="true"></span>
+            <h1 class="brand-title">Savanna Fresh BI</h1>
+          </div>
+
+          <button
+            type="button"
+            id="viewToggleBtn"
+            class="btn-view-toggle"
+            aria-label="Toggle Mobile or Desktop View"
+          >
+            <span id="viewToggleLabel">Desktop View</span>
+          </button>
+        </div>
+
+        <div class="header-controls">
+          <label for="rlsPersonaSelect" class="select-label">Viewing as:</label>
+          <select id="rlsPersonaSelect" class="rls-select" aria-label="RLS Persona">
+            <option value="executive" selected>Executive (All Branches)</option>
+            <option value="nakuru">Nakuru Branch Mgr (RLS)</option>
+            <option value="thika">Thika Branch Mgr (RLS)</option>
+            <option value="nairobi">Nairobi Branch Mgr (RLS)</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- LIVE STATUS BAR -->
+      <div class="status-bar" role="status" aria-live="polite">
+        <span class="status-clock" id="liveClock">Data as of: --:--:-- EAT</span>
+        <span class="rls-badge" id="globalRlsBadge">All 3 Branches</span>
+      </div>
+
+      <!-- TOP TAB BAR (EXACTLY 3 SCREENS) -->
+      <nav class="tab-bar" role="tablist" aria-label="Dashboard Screens">
+        <button
+          type="button"
+          class="tab-btn active"
+          id="tab-home"
+          role="tab"
+          aria-selected="true"
+          aria-controls="screen-home"
+          data-screen="home"
+        >
+          A. 7:00 AM Home
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-investigate"
+          role="tab"
+          aria-selected="false"
+          aria-controls="screen-investigate"
+          data-screen="investigate"
+        >
+          B. Investigate
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-stream"
+          role="tab"
+          aria-selected="false"
+          aria-controls="screen-stream"
+          data-screen="stream"
+        >
+          C. Live Stream
+        </button>
+      </nav>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="app-main">
+        <!-- ============================================================
+             SCREEN A: 7:00 AM HOME
+             ============================================================ -->
+        <section
+          id="screen-home"
+          class="screen active"
+          role="tabpanel"
+          aria-labelledby="tab-home"
+        >
+          <!-- Top Crimson Alert Banner -->
+          <div class="alert-banner" role="alert">
+            <div class="alert-banner-body">
+              <p class="alert-text">
+                <strong>COLD-CHAIN BREACH: CR-M118 (Nakuru)</strong> — Averaged 9.48°C (&gt; 8.0°C for 5 min)
+              </p>
+              <p class="alert-help">Cold room is too warm. Press ACT to see what is affected.</p>
+            </div>
+            <button type="button" id="actBannerBtn" class="btn-act">ACT</button>
+          </div>
+
+          <!-- Three Simple KPI Cards -->
+          <div class="kpi-grid">
+            <button
+              type="button"
+              id="spoilageKpiCard"
+              class="kpi-card kpi-card-alert kpi-card-clickable"
+              aria-label="Spoilage Rate — tap to investigate"
+            >
+              <div class="kpi-top">
+                <span class="kpi-label">Spoilage Rate</span>
+                <span class="kpi-action-hint">Tap to inspect &rarr;</span>
+              </div>
+              <div class="kpi-value kpi-value-alert" id="spoilageKpiValue">14.2%</div>
+              <div class="kpi-delta kpi-delta-alert" id="spoilageKpiDelta">+4.4 pp vs baseline</div>
+            </button>
+
+            <div class="kpi-card kpi-card-neutral">
+              <span class="kpi-label">Forecast Accuracy</span>
+              <div class="kpi-value">91%</div>
+              <div class="kpi-delta">Normal &bull; On target</div>
+            </div>
+
+            <div class="kpi-card kpi-card-neutral">
+              <span class="kpi-label">On-Time Dispatch</span>
+              <div class="kpi-value">96%</div>
+              <div class="kpi-delta">Normal &bull; Trucks on schedule</div>
+            </div>
+          </div>
+
+          <!-- Today's Priority Actions Card -->
+          <article class="card">
+            <h2 class="card-title">Today's Priority Actions</h2>
+            <p class="card-hint">What the team should do first this morning:</p>
+            <ol class="action-list">
+              <li class="action-item action-item-urgent">
+                <span class="step-num step-num-alert" aria-hidden="true">1</span>
+                <span>Inspect <strong>CR-M118 compressor M-118</strong> in Nakuru.</span>
+              </li>
+              <li class="action-item">
+                <span class="step-num" aria-hidden="true">2</span>
+                <span>Review <strong>40 avocado crates</strong> (human manager approval needed).</span>
+              </li>
+              <li class="action-item">
+                <span class="step-num" aria-hidden="true">3</span>
+                <span>Coordinate <strong>Kiambu Farms</strong> morning delivery.</span>
+              </li>
+            </ol>
+          </article>
+        </section>
+
+        <!-- ============================================================
+             SCREEN B: INVESTIGATE & DECIDE
+             ============================================================ -->
+        <section
+          id="screen-investigate"
+          class="screen"
+          role="tabpanel"
+          aria-labelledby="tab-investigate"
+          hidden
+        >
+          <div class="screen-heading">
+            <h2 class="screen-title">Investigate &amp; Decide</h2>
+            <p class="screen-subtitle">See which branch is losing produce and why.</p>
+          </div>
+
+          <!-- Product Filter Chips -->
+          <div class="filter-section">
+            <span class="filter-label">Choose produce:</span>
+            <div class="chip-bar" role="group" aria-label="Filter by product">
+              <button type="button" class="chip active" data-product="all">All Produce</button>
+              <button type="button" class="chip" data-product="tomatoes">Tomatoes</button>
+              <button type="button" class="chip" data-product="avocados">Avocados</button>
+            </div>
+          </div>
+
+          <div class="investigate-layout">
+            <!-- Branch Contribution Bar Chart Card -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Branch Spoilage Share</h3>
+                  <p class="card-hint" id="chartCaption">Showing All Produce</p>
+                </div>
+                <span class="pill-neutral" id="branchScopeBadge">All 3 Branches</span>
+              </div>
+
+              <div class="bar-chart" id="branchBarChart" aria-live="polite">
+                <!-- Rendered dynamically by app.js -->
+              </div>
+
+              <div class="rls-notice" id="rlsChartNotice" hidden>
+                <strong>Private Branch View:</strong> Thika and Nairobi are hidden because you are viewing as the Nakuru Branch Manager.
+              </div>
+            </article>
+
+            <!-- Right Column on Desktop: Why Narrative + Optional SQL -->
+            <div class="investigate-secondary">
+              <!-- Plain-English "Why?" Card -->
+              <article class="card">
+                <h3 class="card-title">Why is spoilage high?</h3>
+                <p class="narrative-text" id="whyNarrativeText">
+                  <!-- Populated by app.js -->
+                </p>
+                <div class="governance-callout">
+                  <strong>Human Approval Required:</strong> This dashboard only alerts you — a branch manager must inspect and approve before discounting or discarding any crates.
+                </div>
+              </article>
+
+              <!-- Collapsible SQL / Lineage Card -->
+              <article class="card">
+                <div class="sql-toggle-row">
+                  <div>
+                    <h3 class="card-title">How was this calculated?</h3>
+                    <p class="card-hint">View certified database query</p>
+                  </div>
+                  <button
+                    type="button"
+                    id="sqlToggleBtn"
+                    class="btn-secondary"
+                    aria-expanded="false"
+                    aria-controls="sqlPanel"
+                  >
+                    Show SQL / Lineage
+                  </button>
+                </div>
+
+                <div id="sqlPanel" class="sql-panel" hidden>
+                  <div class="sql-meta">
+                    <span>Source: analytics.fact_daily_inventory</span>
+                    <span id="sqlRlsTag">Executive View</span>
+                  </div>
+                  <pre class="sql-code"><code id="sqlCodeBlock"></code></pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             SCREEN C: LIVE STREAM (REAL-TIME ADVANCED ELEMENT)
+             ============================================================ -->
+        <section
+          id="screen-stream"
+          class="screen"
+          role="tabpanel"
+          aria-labelledby="tab-stream"
+          hidden
+        >
+          <div class="screen-heading">
+            <h2 class="screen-title">Live Cold-Room Sensor</h2>
+            <p class="screen-subtitle">Pick any branch cold room to monitor temperature and test a live breach alert.</p>
+          </div>
+
+          <!-- Cold Room Site Selector -->
+          <div class="filter-section">
+            <span class="filter-label">Choose branch cold room:</span>
+            <div class="chip-bar" role="group" aria-label="Select branch cold room">
+              <button type="button" class="chip site-chip active" data-site="nakuru">Nakuru (CR-M118)</button>
+              <button type="button" class="chip site-chip" data-site="thika">Thika (CR-T204)</button>
+              <button type="button" class="chip site-chip" data-site="nairobi">Nairobi (CR-N102)</button>
+            </div>
+          </div>
+
+          <div class="stream-layout">
+            <!-- Telemetry Card -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" id="streamUnitTitle">Cold Room CR-M118 (Nakuru)</h3>
+                  <p class="card-hint">5-minute average temperature</p>
+                </div>
+                <span class="stream-status-badge status-standby" id="streamAlertBadge">STANDBY</span>
+              </div>
+
+              <div class="telemetry-readout-row" id="telemetryReadoutBox">
+                <div>
+                  <div class="temp-display" id="tempReadout">4.2°C</div>
+                  <div class="temp-plain-status" id="tempStateLabel">Safe &amp; cold (limit is 8.0°C)</div>
+                </div>
+                <span class="pill-neutral">p95 Latency: 0.57 s</span>
+              </div>
+
+              <!-- 6-Bar Temperature History Chart -->
+              <div class="chart-subhead">Last 30 minutes (each bar = 5 min)</div>
+              <div class="temp-chart-wrap" aria-label="6-bar temperature history chart">
+                <div class="temp-plot-area">
+                  <div class="threshold-line" style="bottom: 66.67%;">
+                    <span class="threshold-label">8.0°C Safe Limit</span>
+                  </div>
+                  <div class="temp-bars" id="tempBars">
+                    <!-- Rendered by app.js -->
+                  </div>
+                </div>
+              </div>
+
+              <div class="stream-meta-strip">
+                <span>Watermark: 120s | DLQ: 3 dropped</span>
+              </div>
+
+              <!-- Clear Demo Buttons -->
+              <div class="stream-actions">
+                <button type="button" id="triggerBreachBtn" class="btn-danger">
+                  Trigger Live Breach (&gt; 8°C)
+                </button>
+                <button type="button" id="resetNormalBtn" class="btn-secondary">
+                  Reset Normal
+                </button>
+              </div>
+            </article>
+
+            <!-- Right Column on Desktop: SMS Log + Counter-Action Plan -->
+            <div class="stream-secondary">
+              <!-- Africa's Talking SMS Alert Log Box -->
+              <article class="card">
+                <h3 class="card-title">Manager SMS Alert Log</h3>
+                <p class="card-hint" id="smsSubtitle">Automatic message sent via Africa's Talking when temperature crosses 8.0°C</p>
+                <div class="sms-terminal" id="smsLogBox" aria-live="polite">
+                  <!-- Populated dynamically by app.js -->
+                </div>
+              </article>
+
+              <!-- Counter-Action Plan (Shown on Active Breach) -->
+              <article class="card counter-card" id="counterActionCard" hidden>
+                <h3 class="card-title" id="counterActionTitle">How to Counter This Breach</h3>
+                <p class="card-hint">Immediate 3-step playbook for the branch and HQ:</p>
+                <ol class="action-list" id="counterActionList">
+                  <!-- Populated dynamically by app.js -->
+                </ol>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- GLOBAL FOOTER -->
+      <footer class="app-footer">
+        Synthetic demo data &bull; BIT2401 Capstone &bull; Kenya DPA (2019) Zero-PII Stream
+      </footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
