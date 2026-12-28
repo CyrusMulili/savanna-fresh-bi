@@ -17,6 +17,12 @@
         badgeText: "All 3 Branches",
         spoilageRate: "14.2%",
         spoilageDelta: "+4.4 pp vs baseline (All branches)",
+        actionHint: "What the team should do first this morning:",
+        actions: [
+          { urgent: true, text: "Inspect <strong>CR-M118 compressor M-118</strong> in Nakuru." },
+          { urgent: false, text: "Review <strong>40 avocado crates</strong> (human manager approval needed)." },
+          { urgent: false, text: "Coordinate <strong>Kiambu Farms</strong> morning delivery." },
+        ],
       },
       nakuru: {
         branchId: "NAKURU",
@@ -24,6 +30,12 @@
         badgeText: "Nakuru ONLY",
         spoilageRate: "18.6%",
         spoilageDelta: "+8.8 pp vs baseline (Nakuru only)",
+        actionHint: "Nakuru branch priority actions this morning:",
+        actions: [
+          { urgent: true, text: "Inspect <strong>CR-M118 compressor M-118</strong> in Nakuru." },
+          { urgent: false, text: "Review <strong>40 avocado crates</strong> (human manager approval needed)." },
+          { urgent: false, text: "Coordinate <strong>Kiambu Farms</strong> morning delivery." },
+        ],
       },
       thika: {
         branchId: "THIKA",
@@ -31,6 +43,12 @@
         badgeText: "Thika ONLY",
         spoilageRate: "11.4%",
         spoilageDelta: "+1.6 pp vs baseline (Thika only)",
+        actionHint: "Thika branch priority actions this morning:",
+        actions: [
+          { urgent: false, text: "Verify <strong>CR-T204 compressor T-204</strong> morning reading in Thika." },
+          { urgent: false, text: "Review <strong>32 tomato crates</strong> in dispatch bay (human manager approval needed)." },
+          { urgent: false, text: "Keep backup bays ready for HQ farm-delivery reroutes if needed." },
+        ],
       },
       nairobi: {
         branchId: "NAIROBI",
@@ -38,35 +56,43 @@
         badgeText: "Nairobi ONLY",
         spoilageRate: "9.2%",
         spoilageDelta: "-0.6 pp vs baseline (Nairobi only)",
+        actionHint: "Nairobi branch priority actions this morning:",
+        actions: [
+          { urgent: false, text: "Verify <strong>CR-N102 compressor N-102</strong> morning reading in Nairobi." },
+          { urgent: false, text: "Review <strong>25 mixed produce crates</strong> for morning dispatch (human manager approval needed)." },
+          { urgent: false, text: "Keep backup bays ready for HQ farm-delivery reroutes if needed." },
+        ],
       },
     },
 
+    // Exact crate totals: All = 1,000 (Tomatoes 500 + Avocados 500)
+    // Every branch share % matches crates / total to the exact decimal.
     products: {
       all: {
         label: "All Produce",
         sqlFilter: null,
         branches: [
-          { id: "NAKURU", name: "Nakuru", share: 62, crates: 612, isBreach: true },
-          { id: "THIKA", name: "Thika", share: 25, crates: 287, isBreach: false },
-          { id: "NAIROBI", name: "Nairobi", share: 13, crates: 148, isBreach: false },
+          { id: "NAKURU", name: "Nakuru", share: 62, crates: 620, isBreach: true },
+          { id: "THIKA", name: "Thika", share: 25, crates: 250, isBreach: false },
+          { id: "NAIROBI", name: "Nairobi", share: 13, crates: 130, isBreach: false },
         ],
       },
       tomatoes: {
         label: "Tomatoes",
         sqlFilter: "TOMATOES",
         branches: [
-          { id: "NAKURU", name: "Nakuru", share: 66, crates: 390, isBreach: true },
-          { id: "THIKA", name: "Thika", share: 22, crates: 145, isBreach: false },
-          { id: "NAIROBI", name: "Nairobi", share: 12, crates: 78, isBreach: false },
+          { id: "NAKURU", name: "Nakuru", share: 66, crates: 330, isBreach: true },
+          { id: "THIKA", name: "Thika", share: 22, crates: 110, isBreach: false },
+          { id: "NAIROBI", name: "Nairobi", share: 12, crates: 60, isBreach: false },
         ],
       },
       avocados: {
         label: "Avocados",
         sqlFilter: "AVOCADOS",
         branches: [
-          { id: "NAKURU", name: "Nakuru", share: 56, crates: 222, isBreach: true },
-          { id: "THIKA", name: "Thika", share: 29, crates: 142, isBreach: false },
-          { id: "NAIROBI", name: "Nairobi", share: 15, crates: 70, isBreach: false },
+          { id: "NAKURU", name: "Nakuru", share: 58, crates: 290, isBreach: true },
+          { id: "THIKA", name: "Thika", share: 28, crates: 140, isBreach: false },
+          { id: "NAIROBI", name: "Nairobi", share: 14, crates: 70, isBreach: false },
         ],
       },
     },
@@ -83,6 +109,11 @@
           managerAlias: "MGR-NKR-01",
           exposedItem: "40 avocado crates",
           rerouteTargets: "Thika & Nairobi",
+          dlqEvents: [
+            { eventTime: "06:41:12 EAT", delay: "+142 s", temp: "4.4°C", reason: "Window closed (> 120s)" },
+            { eventTime: "06:47:05 EAT", delay: "+168 s", temp: "5.2°C", reason: "Window closed (> 120s)" },
+            { eventTime: "06:53:40 EAT", delay: "+210 s", temp: "6.4°C", reason: "Window closed (> 120s)" },
+          ],
           normal: {
             currentAvg: 4.2,
             windows: [
@@ -114,6 +145,11 @@
           managerAlias: "MGR-THK-01",
           exposedItem: "32 tomato crates",
           rerouteTargets: "Nairobi & Nakuru",
+          dlqEvents: [
+            { eventTime: "06:38:19 EAT", delay: "+135 s", temp: "4.1°C", reason: "Window closed (> 120s)" },
+            { eventTime: "06:44:50 EAT", delay: "+161 s", temp: "4.3°C", reason: "Window closed (> 120s)" },
+            { eventTime: "06:51:11 EAT", delay: "+194 s", temp: "4.2°C", reason: "Window closed (> 120s)" },
+          ],
           normal: {
             currentAvg: 4.1,
             windows: [
@@ -145,6 +181,11 @@
           managerAlias: "MGR-NRB-01",
           exposedItem: "25 mixed produce crates",
           rerouteTargets: "Thika & Nakuru",
+          dlqEvents: [
+            { eventTime: "06:36:44 EAT", delay: "+129 s", temp: "3.9°C", reason: "Window closed (> 120s)" },
+            { eventTime: "06:46:22 EAT", delay: "+154 s", temp: "4.0°C", reason: "Window closed (> 120s)" },
+            { eventTime: "06:54:08 EAT", delay: "+187 s", temp: "3.9°C", reason: "Window closed (> 120s)" },
+          ],
           normal: {
             currentAvg: 3.9,
             windows: [
@@ -173,7 +214,7 @@
   };
 
   // --------------------------------------------------------------------------
-  // Application State
+  // Application State (Synced across Screens A, B, and C)
   // --------------------------------------------------------------------------
   const state = {
     activeScreen: "home",
@@ -182,8 +223,34 @@
     selectedProduct: "all",
     selectedSite: "nakuru",
     sqlVisible: false,
-    streamBreach: false,
-    breachTimestamp: null,
+    dlqVisible: false,
+    // Per-site live stream & governance state
+    // Nakuru starts with morningHomeBreach=true so Screen A shows the 7 AM alert on load,
+    // while Screen C starts ready for the live "Trigger Live Breach" click.
+    // Clicking "Reset Normal" on Screen C clears Screen A's banner in sync.
+    siteState: {
+      nakuru: {
+        streamBreach: false,
+        homeBreachActive: true,
+        breachTimestamp: null,
+        cooldownSuppressed: 0,
+        approval: null,
+      },
+      thika: {
+        streamBreach: false,
+        homeBreachActive: false,
+        breachTimestamp: null,
+        cooldownSuppressed: 0,
+        approval: null,
+      },
+      nairobi: {
+        streamBreach: false,
+        homeBreachActive: false,
+        breachTimestamp: null,
+        cooldownSuppressed: 0,
+        approval: null,
+      },
+    },
   };
 
   // --------------------------------------------------------------------------
@@ -205,10 +272,15 @@
     },
 
     // Screen A
+    homeAlertBanner: document.getElementById("homeAlertBanner"),
+    homeAlertText: document.getElementById("homeAlertText"),
+    homeAlertHelp: document.getElementById("homeAlertHelp"),
     actBannerBtn: document.getElementById("actBannerBtn"),
     spoilageKpiCard: document.getElementById("spoilageKpiCard"),
     spoilageKpiValue: document.getElementById("spoilageKpiValue"),
     spoilageKpiDelta: document.getElementById("spoilageKpiDelta"),
+    homeActionHint: document.getElementById("homeActionHint"),
+    homeActionList: document.getElementById("homeActionList"),
 
     // Screen B
     productChips: document.querySelectorAll(".chip[data-product]"),
@@ -224,18 +296,24 @@
 
     // Screen C
     siteChips: document.querySelectorAll(".site-chip"),
+    rlsStreamNotice: document.getElementById("rlsStreamNotice"),
     streamUnitTitle: document.getElementById("streamUnitTitle"),
     streamAlertBadge: document.getElementById("streamAlertBadge"),
     telemetryReadoutBox: document.getElementById("telemetryReadoutBox"),
     tempReadout: document.getElementById("tempReadout"),
     tempStateLabel: document.getElementById("tempStateLabel"),
     tempBars: document.getElementById("tempBars"),
+    dlqToggleBtn: document.getElementById("dlqToggleBtn"),
+    dlqPanel: document.getElementById("dlqPanel"),
+    dlqList: document.getElementById("dlqList"),
     triggerBreachBtn: document.getElementById("triggerBreachBtn"),
     resetNormalBtn: document.getElementById("resetNormalBtn"),
     smsLogBox: document.getElementById("smsLogBox"),
     counterActionCard: document.getElementById("counterActionCard"),
     counterActionTitle: document.getElementById("counterActionTitle"),
     counterActionList: document.getElementById("counterActionList"),
+    approveActionBtn: document.getElementById("approveActionBtn"),
+    auditLogBox: document.getElementById("auditLogBox"),
   };
 
   // --------------------------------------------------------------------------
@@ -293,8 +371,26 @@
   }
 
   // --------------------------------------------------------------------------
-  // Screen A Rendering (RLS-Aware Spoilage Card)
+  // Screen A Rendering (RLS-Aware & Synced with Screen C Live Breach State)
   // --------------------------------------------------------------------------
+  function getActiveHomeBreachSite() {
+    if (state.persona !== "executive") {
+      const s = state.siteState[state.persona];
+      if (s && s.homeBreachActive) {
+        return DATA.stream.sites[state.persona];
+      }
+      return null;
+    }
+    // Executive view: prioritize currently selected site if breaching, else first breaching site
+    const order = [state.selectedSite, "nakuru", "thika", "nairobi"];
+    for (const key of order) {
+      if (state.siteState[key] && state.siteState[key].homeBreachActive) {
+        return DATA.stream.sites[key];
+      }
+    }
+    return null;
+  }
+
   function renderHeaderAndHome() {
     const personaInfo = DATA.personas[state.persona] || DATA.personas.executive;
     const isRestricted = Boolean(personaInfo.branchId);
@@ -302,12 +398,69 @@
     dom.globalRlsBadge.textContent = personaInfo.badgeText;
     dom.globalRlsBadge.classList.toggle("rls-restricted", isRestricted);
 
+    const activeBreachSite = getActiveHomeBreachSite();
+    const hasBreach = Boolean(activeBreachSite);
+
+    if (hasBreach) {
+      const breachKey = activeBreachSite.branchId.toLowerCase();
+      const approval = state.siteState[breachKey].approval;
+      dom.homeAlertBanner.classList.remove("alert-banner-normal");
+      dom.homeAlertText.innerHTML = `<strong>COLD-CHAIN BREACH: ${activeBreachSite.unit} (${activeBreachSite.branchName})</strong> — Averaged ${activeBreachSite.breach.currentAvg.toFixed(2)}°C (&gt; 8.0°C for 5 min)`;
+      dom.homeAlertHelp.textContent = approval
+        ? `Human action approved by ${approval.managerAlias} at ${approval.timestamp} (${approval.auditId}).`
+        : "Cold room is too warm. Press ACT to see what is affected.";
+      dom.actBannerBtn.textContent = "ACT";
+      dom.actBannerBtn.classList.remove("btn-act-neutral");
+    } else {
+      const ownSite = isRestricted
+        ? DATA.stream.sites[state.persona]
+        : DATA.stream.sites[state.selectedSite] || DATA.stream.sites.nakuru;
+      dom.homeAlertBanner.classList.add("alert-banner-normal");
+      dom.homeAlertText.innerHTML = isRestricted
+        ? `<strong>COLD-ROOM NORMAL: ${ownSite.unit} (${ownSite.branchName})</strong> — Averaged ${ownSite.normal.currentAvg.toFixed(1)}°C (within 8.0°C safe limit)`
+        : "<strong>ALL COLD ROOMS NORMAL</strong> — Nakuru, Thika, and Nairobi all within 8.0°C safe limit";
+      dom.homeAlertHelp.textContent = "No active breach. Press VIEW to inspect branch spoilage or open Live Stream.";
+      dom.actBannerBtn.textContent = "VIEW";
+      dom.actBannerBtn.classList.add("btn-act-neutral");
+    }
+
     dom.spoilageKpiValue.textContent = personaInfo.spoilageRate;
     dom.spoilageKpiDelta.textContent = personaInfo.spoilageDelta;
+
+    dom.homeActionHint.textContent = personaInfo.actionHint;
+
+    // If a live breach is active on Thika or Nairobi, reflect it in priority actions
+    let actions = personaInfo.actions;
+    if (hasBreach && activeBreachSite.branchId !== "NAKURU") {
+      actions = [
+        {
+          urgent: true,
+          text: `Inspect <strong>${activeBreachSite.unit} compressor ${activeBreachSite.compressor}</strong> in ${activeBreachSite.branchName}.`,
+        },
+        {
+          urgent: false,
+          text: `Review <strong>${activeBreachSite.exposedItem}</strong> (human manager approval needed).`,
+        },
+        {
+          urgent: false,
+          text: `Reroute incoming deliveries to <strong>${activeBreachSite.rerouteTargets}</strong> until cooling is restored.`,
+        },
+      ];
+    }
+
+    dom.homeActionList.innerHTML = actions
+      .map(
+        (item, i) => `
+        <li class="action-item${item.urgent && hasBreach ? " action-item-urgent" : ""}">
+          <span class="step-num${item.urgent && hasBreach ? " step-num-alert" : ""}" aria-hidden="true">${i + 1}</span>
+          <span>${item.text}</span>
+        </li>`
+      )
+      .join("");
   }
 
   // --------------------------------------------------------------------------
-  // Screen B Rendering (Bar Chart, Narrative, Dynamic SQL)
+  // Screen B Rendering (Bar Chart, RLS-Scoped Narrative, Dynamic SQL)
   // --------------------------------------------------------------------------
   function renderInvestigate() {
     const personaInfo = DATA.personas[state.persona] || DATA.personas.executive;
@@ -359,21 +512,35 @@
       })
       .join("");
 
-    const nakuruEntry = productData.branches[0];
-    const produceNote =
-      state.selectedProduct === "all"
-        ? `Across all produce, Nakuru accounts for <strong>${nakuruEntry.share}% (${nakuruEntry.crates} crates)</strong>.`
-        : `For <strong>${productData.label}</strong>, Nakuru accounts for <strong>${nakuruEntry.share}% (${nakuruEntry.crates} crates)</strong>.`;
+    // RLS-scoped narrative so branch managers never see other branches' figures
+    if (!isRestricted) {
+      const nakuruEntry = productData.branches[0];
+      const produceNote =
+        state.selectedProduct === "all"
+          ? `Across all produce, Nakuru accounts for <strong>${nakuruEntry.share}% (${nakuruEntry.crates} of 1,000 crates)</strong>.`
+          : `For <strong>${productData.label}</strong>, Nakuru accounts for <strong>${nakuruEntry.share}% (${nakuruEntry.crates} of 500 crates)</strong>.`;
 
-    const rlsNote = isRestricted
-      ? ` Under ${personaInfo.branchName} Manager view, ${personaInfo.branchName}'s own spoilage rate is <strong>${personaInfo.spoilageRate}</strong>.`
-      : "";
-
-    dom.whyNarrativeText.innerHTML = `
-      Overall spoilage climbed to <strong>14.2% (+4.4 pp vs baseline)</strong>.
-      <strong>Nakuru drives 62% of the increase</strong> because cold-room unit <strong>M-118</strong> lost cooling.
-      ${produceNote}${rlsNote}
-    `;
+      dom.whyNarrativeText.innerHTML = `
+        Overall spoilage climbed to <strong>14.2% (+4.4 pp vs baseline)</strong>.
+        <strong>Nakuru drives 62% of the total</strong> because cold-room unit <strong>M-118</strong> lost cooling.
+        ${produceNote}
+      `;
+    } else if (state.persona === "nakuru") {
+      const nakuruEntry = visibleBranches[0];
+      dom.whyNarrativeText.innerHTML = `
+        <strong>Nakuru's spoilage rate climbed to ${personaInfo.spoilageRate} (+8.8 pp vs baseline)</strong>
+        because cold-room unit <strong>M-118</strong> lost cooling.
+        For <strong>${productData.label}</strong>, Nakuru logged <strong>${nakuruEntry.crates} spoiled crates</strong> today.
+      `;
+    } else {
+      const branchEntry = visibleBranches[0];
+      const siteInfo = DATA.stream.sites[state.persona];
+      dom.whyNarrativeText.innerHTML = `
+        <strong>${personaInfo.branchName}'s spoilage rate is ${personaInfo.spoilageRate}</strong> (${personaInfo.spoilageDelta}).
+        Cold-room unit <strong>${siteInfo.unit}</strong> is operating normally within the 8.0°C limit.
+        For <strong>${productData.label}</strong>, ${personaInfo.branchName} logged <strong>${branchEntry.crates} spoiled crates</strong> today.
+      `;
+    }
 
     renderSqlBlock();
   }
@@ -418,17 +585,51 @@
       : "Show SQL / Lineage";
   }
 
+  function toggleDlqPanel() {
+    state.dlqVisible = !state.dlqVisible;
+    dom.dlqPanel.hidden = !state.dlqVisible;
+    dom.dlqToggleBtn.setAttribute("aria-expanded", String(state.dlqVisible));
+    dom.dlqToggleBtn.textContent = state.dlqVisible
+      ? "DLQ: 3 dropped (Hide)"
+      : "DLQ: 3 dropped (Inspect)";
+  }
+
   // --------------------------------------------------------------------------
-  // Screen C Rendering (Live Stream Telemetry & Africa's Talking SMS Log)
+  // Screen C Rendering (RLS-Aware Stream, DLQ Drawer, 15-Min Cooldown & Audit)
   // --------------------------------------------------------------------------
   function renderStream() {
-    const site = DATA.stream.sites[state.selectedSite] || DATA.stream.sites.nakuru;
-    const mode = state.streamBreach ? site.breach : site.normal;
-    const isBreach = state.streamBreach;
+    const personaInfo = DATA.personas[state.persona] || DATA.personas.executive;
+    const isRestricted = Boolean(personaInfo.branchId);
+
+    // Enforce RLS on Screen C site chips: hide other depots when a branch manager is selected
+    if (isRestricted && state.selectedSite !== state.persona) {
+      state.selectedSite = state.persona;
+    }
 
     dom.siteChips.forEach((chip) => {
-      chip.classList.toggle("active", chip.dataset.site === state.selectedSite);
+      const chipSite = chip.dataset.site;
+      chip.hidden = isRestricted && chipSite !== state.persona;
+      chip.classList.toggle("active", chipSite === state.selectedSite);
     });
+
+    if (dom.rlsStreamNotice) {
+      if (isRestricted) {
+        const hiddenSites = Object.values(DATA.stream.sites)
+          .filter((s) => s.branchId !== personaInfo.branchId)
+          .map((s) => s.branchName)
+          .join(" and ");
+        dom.rlsStreamNotice.innerHTML = `<strong>Private Branch View:</strong> ${hiddenSites} sensors are hidden because you are viewing as the ${personaInfo.branchName} Branch Manager.`;
+        dom.rlsStreamNotice.hidden = false;
+      } else {
+        dom.rlsStreamNotice.hidden = true;
+      }
+    }
+
+    const siteKey = state.selectedSite;
+    const site = DATA.stream.sites[siteKey] || DATA.stream.sites.nakuru;
+    const currentSiteState = state.siteState[siteKey];
+    const isBreach = currentSiteState.streamBreach;
+    const mode = isBreach ? site.breach : site.normal;
 
     dom.streamUnitTitle.textContent = `Cold Room ${site.unit} (${site.branchName})`;
 
@@ -436,7 +637,11 @@
     dom.tempReadout.textContent = `${mode.currentAvg.toFixed(isBreach ? 2 : 1)}°C`;
     dom.tempReadout.classList.toggle("temp-breach", isBreach);
 
-    dom.streamAlertBadge.textContent = isBreach ? "SMS SENT" : "STANDBY";
+    dom.streamAlertBadge.textContent = isBreach
+      ? currentSiteState.cooldownSuppressed > 0
+        ? "COOLDOWN 15M"
+        : "SMS SENT"
+      : "STANDBY";
     dom.streamAlertBadge.classList.toggle("status-breach", isBreach);
     dom.streamAlertBadge.classList.toggle("status-standby", !isBreach);
 
@@ -466,12 +671,28 @@
       })
       .join("");
 
+    // Render DLQ quarantined events for the selected cold room
+    dom.dlqList.innerHTML = site.dlqEvents
+      .map(
+        (ev) => `
+        <div class="dlq-row">
+          <span><strong>${site.unit}</strong> &middot; ${ev.eventTime}</span>
+          <span>${ev.temp} (${ev.delay}) &rarr; ${ev.reason}</span>
+        </div>`
+      )
+      .join("");
+
     if (isBreach) {
-      const ts = state.breachTimestamp || `${getEatTimeString()} EAT`;
+      const ts = currentSiteState.breachTimestamp || `${getEatTimeString()} EAT`;
+      const cooldownHtml =
+        currentSiteState.cooldownSuppressed > 0
+          ? `<div class="sms-cooldown-note">15-min cooldown active &mdash; ${currentSiteState.cooldownSuppressed} duplicate SMS alert${currentSiteState.cooldownSuppressed > 1 ? "s" : ""} suppressed to prevent alert fatigue.</div>`
+          : "";
+
       dom.smsLogBox.innerHTML = `
         <div class="sms-header-line">
           <span>Africa's Talking SMS</span>
-          <span class="sms-status-pill">SMS SENT</span>
+          <span class="sms-status-pill">${currentSiteState.cooldownSuppressed > 0 ? "COOLDOWN ACTIVE" : "SMS SENT"}</span>
         </div>
         <div class="sms-line"><span class="sms-key">Time:</span> ${ts}</div>
         <div class="sms-line"><span class="sms-key">To:</span> ${site.branchName} Branch Manager (Zero-PII ID: ${site.managerAlias})</div>
@@ -479,6 +700,7 @@
           ALERT: ${site.branchName} Cold Room ${site.unit} reached ${mode.currentAvg.toFixed(2)}°C (above 8.0°C safe limit). Check compressor ${site.compressor} &amp; review ${site.exposedItem}.<br />
           Open report: <button type="button" class="sms-deeplink" id="smsDeepLinkBtn">https://bi.savannafresh.co.ke/investigate?unit=${site.unit}&amp;branch=${site.branchId}</button>
         </div>
+        ${cooldownHtml}
       `;
 
       const deepLinkBtn = document.getElementById("smsDeepLinkBtn");
@@ -486,7 +708,7 @@
         deepLinkBtn.addEventListener("click", () => switchScreen("investigate"));
       }
 
-      // Show tailored 3-step counter-action plan for this site
+      // Show tailored 3-step counter-action plan + DPA s.35 Human Approval
       dom.counterActionTitle.textContent = `How to Counter ${site.branchName} Breach`;
       dom.counterActionList.innerHTML = `
         <li class="action-item action-item-urgent">
@@ -502,6 +724,26 @@
           <span>HQ reroutes incoming farm trucks to healthy sites (<strong>${site.rerouteTargets}</strong>) until fixed.</span>
         </li>
       `;
+
+      const approval = currentSiteState.approval;
+      if (approval) {
+        dom.approveActionBtn.textContent = "Approved & Logged (DPA s.35)";
+        dom.approveActionBtn.classList.add("is-approved");
+        dom.approveActionBtn.disabled = true;
+        dom.auditLogBox.innerHTML = `
+          <div class="audit-title">Kenya DPA s.35 Human Approval Recorded</div>
+          <div class="audit-line"><strong>Audit ID:</strong> ${approval.auditId} &bull; <strong>Time:</strong> ${approval.timestamp}</div>
+          <div class="audit-line"><strong>Approver:</strong> ${site.branchName} Manager (Zero-PII ID: ${approval.managerAlias})</div>
+          <div class="audit-line"><strong>Action:</strong> Approved inspection &amp; markdown for ${site.exposedItem} (${site.unit})</div>
+        `;
+        dom.auditLogBox.hidden = false;
+      } else {
+        dom.approveActionBtn.textContent = "Approve Action & Log Audit (DPA s.35)";
+        dom.approveActionBtn.classList.remove("is-approved");
+        dom.approveActionBtn.disabled = false;
+        dom.auditLogBox.hidden = true;
+      }
+
       dom.counterActionCard.hidden = false;
     } else {
       dom.smsLogBox.innerHTML = `
@@ -526,8 +768,13 @@
 
     dom.rlsPersonaSelect.addEventListener("change", (e) => {
       state.persona = e.target.value;
+      const personaInfo = DATA.personas[state.persona] || DATA.personas.executive;
+      if (personaInfo.branchId && state.selectedSite !== state.persona) {
+        state.selectedSite = state.persona;
+      }
       renderHeaderAndHome();
       renderInvestigate();
+      renderStream();
     });
 
     dom.actBannerBtn.addEventListener("click", () => switchScreen("investigate"));
@@ -541,26 +788,58 @@
     });
 
     dom.sqlToggleBtn.addEventListener("click", toggleSqlPanel);
+    dom.dlqToggleBtn.addEventListener("click", toggleDlqPanel);
 
     // Screen C cold-room site selector
     dom.siteChips.forEach((chip) => {
       chip.addEventListener("click", () => {
+        const personaInfo = DATA.personas[state.persona] || DATA.personas.executive;
+        if (personaInfo.branchId && chip.dataset.site !== state.persona) return;
         state.selectedSite = chip.dataset.site;
-        state.streamBreach = false;
-        state.breachTimestamp = null;
         renderStream();
       });
     });
 
     dom.triggerBreachBtn.addEventListener("click", () => {
-      state.streamBreach = true;
-      state.breachTimestamp = `${getEatTimeString()} EAT`;
+      const s = state.siteState[state.selectedSite];
+      if (s.streamBreach) {
+        // Already in active breach window -> enforce 15-min SMS cooldown
+        s.cooldownSuppressed += 1;
+      } else {
+        s.streamBreach = true;
+        s.homeBreachActive = true;
+        s.breachTimestamp = `${getEatTimeString()} EAT`;
+        s.cooldownSuppressed = 0;
+      }
+      renderHeaderAndHome();
       renderStream();
     });
 
     dom.resetNormalBtn.addEventListener("click", () => {
-      state.streamBreach = false;
-      state.breachTimestamp = null;
+      const s = state.siteState[state.selectedSite];
+      s.streamBreach = false;
+      s.homeBreachActive = false;
+      s.breachTimestamp = null;
+      s.cooldownSuppressed = 0;
+      s.approval = null;
+      renderHeaderAndHome();
+      renderStream();
+    });
+
+    dom.approveActionBtn.addEventListener("click", () => {
+      const siteKey = state.selectedSite;
+      const site = DATA.stream.sites[siteKey];
+      const s = state.siteState[siteKey];
+      if (!s.streamBreach || s.approval) return;
+
+      const eat = getEatTimeString();
+      const compactTime = eat.replace(/:/g, "").slice(0, 4);
+      s.approval = {
+        auditId: `AUD-${site.compressor}-${compactTime}`,
+        timestamp: `${eat} EAT`,
+        managerAlias: site.managerAlias,
+      };
+      renderHeaderAndHome();
       renderStream();
     });
   }
