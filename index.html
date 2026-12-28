@@ -377,9 +377,48 @@
         </section>
       </main>
 
+      <!-- COLLAPSIBLE 90-SECOND DEFENSE DEMO GUIDE (Collapsed by Default) -->
+      <aside id="demoGuidePanel" class="demo-guide-panel" hidden aria-label="90-Second Defense Demo Script">
+        <div class="demo-guide-head">
+          <strong>90-Second Capstone Defense Walkthrough</strong>
+          <a href="https://github.com/CyrusMulili/savanna-fresh-bi/blob/main/schema.sql" target="_blank" rel="noopener" class="demo-schema-link">View PostgreSQL schema.sql &rarr;</a>
+        </div>
+        <ol class="demo-guide-list">
+          <li>
+            <span><strong>Screen A (7:00 AM Home):</strong> Point out the red <code>CR-M118</code> breach + <code>14.2%</code> Spoilage Rate &rarr; click <strong>ACT</strong>.</span>
+            <button type="button" class="demo-jump-btn" data-demo-step="1">Go</button>
+          </li>
+          <li>
+            <span><strong>Screen B (Investigate):</strong> Open <strong>Show SQL / Lineage</strong>, switch <em>Viewing as:</em> to <strong>Nakuru Branch Mgr (RLS)</strong> (chart flips to <em>Nakuru Spoilage by Produce</em> &amp; SQL flips to <code>b.branch_id = 'NAKURU'</code>), then briefly show <strong>Nairobi Branch Mgr (RLS)</strong> (<em>On Target</em>, neutral Screen A banner, zero Nakuru leak).</span>
+            <button type="button" class="demo-jump-btn" data-demo-step="2">Go</button>
+          </li>
+          <li>
+            <span><strong>Screen C (Live Stream):</strong> Click <strong>DLQ: 3 dropped (Inspect)</strong>, click <strong>Trigger Live Breach (&gt; 8°C)</strong> twice (<code>SMS SENT</code> &rarr; <code>COOLDOWN 15M</code>), then click <strong>Approve Action &amp; Log Audit (DPA s.35)</strong>.</span>
+            <button type="button" class="demo-jump-btn" data-demo-step="3">Go</button>
+          </li>
+          <li>
+            <span><strong>Back to Screen A:</strong> Show the logged DPA s.35 approval synced onto the banner &mdash; then click <strong>Reset Normal</strong> on Screen C to prove full recovery.</span>
+            <button type="button" class="demo-jump-btn" data-demo-step="4">Go</button>
+          </li>
+        </ol>
+      </aside>
+
       <!-- GLOBAL FOOTER -->
       <footer class="app-footer">
-        Synthetic demo data &bull; BIT2401 Capstone &bull; Kenya DPA (2019) Zero-PII Stream
+        <div>Synthetic demo data &bull; BIT2401 Capstone &bull; Kenya DPA (2019) Zero-PII Stream</div>
+        <div class="footer-links">
+          <button
+            type="button"
+            id="demoGuideToggleBtn"
+            class="footer-link-btn"
+            aria-expanded="false"
+            aria-controls="demoGuidePanel"
+          >
+            Defense Demo Guide (4 Steps)
+          </button>
+          <span aria-hidden="true">&bull;</span>
+          <a href="https://github.com/CyrusMulili/savanna-fresh-bi/blob/main/schema.sql" target="_blank" rel="noopener" class="footer-link-btn">PostgreSQL schema.sql</a>
+        </div>
       </footer>
     </div>
   </div>

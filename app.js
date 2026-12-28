@@ -224,6 +224,7 @@
     selectedSite: "nakuru",
     sqlVisible: false,
     dlqVisible: false,
+    demoGuideVisible: false,
     // Per-site live stream & governance state
     // Nakuru starts with morningHomeBreach=true so Screen A shows the 7 AM alert on load,
     // while Screen C starts ready for the live "Trigger Live Breach" click.
@@ -316,6 +317,11 @@
     counterActionList: document.getElementById("counterActionList"),
     approveActionBtn: document.getElementById("approveActionBtn"),
     auditLogBox: document.getElementById("auditLogBox"),
+
+    // Defense Demo Guide
+    demoGuideToggleBtn: document.getElementById("demoGuideToggleBtn"),
+    demoGuidePanel: document.getElementById("demoGuidePanel"),
+    demoJumpBtns: document.querySelectorAll(".demo-jump-btn"),
   };
 
   // --------------------------------------------------------------------------
@@ -706,6 +712,15 @@
       : "DLQ: 3 dropped (Inspect)";
   }
 
+  function toggleDemoGuide() {
+    state.demoGuideVisible = !state.demoGuideVisible;
+    dom.demoGuidePanel.hidden = !state.demoGuideVisible;
+    dom.demoGuideToggleBtn.setAttribute("aria-expanded", String(state.demoGuideVisible));
+    dom.demoGuideToggleBtn.textContent = state.demoGuideVisible
+      ? "Hide Defense Demo Guide"
+      : "Defense Demo Guide (4 Steps)";
+  }
+
   // --------------------------------------------------------------------------
   // Screen C Rendering (RLS-Aware Stream, DLQ Drawer, 15-Min Cooldown & Audit)
   // --------------------------------------------------------------------------
@@ -901,6 +916,21 @@
 
     dom.sqlToggleBtn.addEventListener("click", toggleSqlPanel);
     dom.dlqToggleBtn.addEventListener("click", toggleDlqPanel);
+    dom.demoGuideToggleBtn.addEventListener("click", toggleDemoGuide);
+
+    dom.demoJumpBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = btn.dataset.demoStep;
+        if (step === "1" || step === "4") {
+          switchScreen("home");
+        } else if (step === "2") {
+          switchScreen("investigate");
+        } else if (step === "3") {
+          switchScreen("stream");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
 
     // Screen C cold-room site selector
     dom.siteChips.forEach((chip) => {
