@@ -393,6 +393,10 @@ body.view-desktop .app-main {
   gap: 14px;
 }
 
+.alert-banner.alert-banner-normal {
+  background: var(--slate-800);
+}
+
 .alert-banner-body {
   display: flex;
   flex-direction: column;
@@ -428,6 +432,14 @@ body.view-desktop .app-main {
 
 .btn-act:hover {
   background: var(--crimson-tint);
+}
+
+.btn-act.btn-act-neutral {
+  color: var(--slate-900);
+}
+
+.btn-act.btn-act-neutral:hover {
+  background: var(--soft-gray);
 }
 
 /* KPI Grid */
@@ -593,6 +605,10 @@ body.view-desktop .kpi-grid {
   cursor: pointer;
 }
 
+.chip[hidden] {
+  display: none;
+}
+
 .chip:hover {
   border-color: var(--slate-900);
 }
@@ -689,7 +705,7 @@ body.view-desktop .investigate-layout {
 }
 
 .rls-notice {
-  margin-top: 14px;
+  margin-top: 10px;
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--soft-gray);
@@ -974,12 +990,79 @@ body.view-desktop .stream-layout {
   font-variant-numeric: tabular-nums;
 }
 
+/* Stream Metadata & Clickable DLQ Drawer */
 .stream-meta-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--slate-500);
   font-family: var(--font-mono);
+  margin-bottom: 12px;
+}
+
+.btn-link-mono {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--slate-900);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.btn-link-mono:hover {
+  color: var(--crimson);
+}
+
+.dlq-panel {
   margin-bottom: 14px;
+  background: var(--slate-900);
+  border-radius: 10px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #E2E8F0;
+}
+
+.dlq-panel[hidden] {
+  display: none;
+}
+
+.dlq-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--slate-800);
+  color: var(--slate-300);
+  font-weight: 700;
+}
+
+.dlq-body {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dlq-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--slate-800);
+}
+
+.dlq-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 .stream-actions {
@@ -1086,6 +1169,77 @@ body.view-desktop .stream-layout {
   font-family: inherit;
   font-size: inherit;
   text-align: left;
+}
+
+.sms-cooldown-note {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  color: var(--slate-300);
+  font-size: 0.72rem;
+}
+
+/* DPA Section 35 Human Approval & Audit Log */
+.approval-bar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--slate-200);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-approve {
+  appearance: none;
+  width: 100%;
+  background: var(--slate-900);
+  color: var(--white);
+  border: 1px solid var(--slate-900);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-approve:hover:not(:disabled) {
+  background: var(--slate-800);
+}
+
+.btn-approve.is-approved,
+.btn-approve:disabled {
+  background: var(--soft-gray);
+  color: var(--slate-700);
+  border-color: var(--slate-300);
+  cursor: default;
+}
+
+.audit-log-box {
+  background: var(--soft-gray);
+  border-left: 4px solid var(--slate-900);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--slate-800);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.audit-log-box[hidden] {
+  display: none;
+}
+
+.audit-title {
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 2px;
+}
+
+.audit-line {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
