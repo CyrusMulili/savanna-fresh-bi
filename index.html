@@ -97,13 +97,13 @@
           role="tabpanel"
           aria-labelledby="tab-home"
         >
-          <!-- Top Crimson Alert Banner -->
-          <div class="alert-banner" role="alert">
+          <!-- Top Alert / Status Banner (RLS-Aware & Synced with Screen C) -->
+          <div class="alert-banner" id="homeAlertBanner" role="alert">
             <div class="alert-banner-body">
-              <p class="alert-text">
+              <p class="alert-text" id="homeAlertText">
                 <strong>COLD-CHAIN BREACH: CR-M118 (Nakuru)</strong> — Averaged 9.48°C (&gt; 8.0°C for 5 min)
               </p>
-              <p class="alert-help">Cold room is too warm. Press ACT to see what is affected.</p>
+              <p class="alert-help" id="homeAlertHelp">Cold room is too warm. Press ACT to see what is affected.</p>
             </div>
             <button type="button" id="actBannerBtn" class="btn-act">ACT</button>
           </div>
@@ -137,11 +137,11 @@
             </div>
           </div>
 
-          <!-- Today's Priority Actions Card -->
+          <!-- Today's Priority Actions Card (RLS-Aware) -->
           <article class="card">
             <h2 class="card-title">Today's Priority Actions</h2>
-            <p class="card-hint">What the team should do first this morning:</p>
-            <ol class="action-list">
+            <p class="card-hint" id="homeActionHint">What the team should do first this morning:</p>
+            <ol class="action-list" id="homeActionList">
               <li class="action-item action-item-urgent">
                 <span class="step-num step-num-alert" aria-hidden="true">1</span>
                 <span>Inspect <strong>CR-M118 compressor M-118</strong> in Nakuru.</span>
@@ -261,13 +261,16 @@
             <p class="screen-subtitle">Pick any branch cold room to monitor temperature and test a live breach alert.</p>
           </div>
 
-          <!-- Cold Room Site Selector -->
+          <!-- Cold Room Site Selector (RLS-Aware) -->
           <div class="filter-section">
             <span class="filter-label">Choose branch cold room:</span>
             <div class="chip-bar" role="group" aria-label="Select branch cold room">
               <button type="button" class="chip site-chip active" data-site="nakuru">Nakuru (CR-M118)</button>
               <button type="button" class="chip site-chip" data-site="thika">Thika (CR-T204)</button>
               <button type="button" class="chip site-chip" data-site="nairobi">Nairobi (CR-N102)</button>
+            </div>
+            <div class="rls-notice" id="rlsStreamNotice" hidden>
+              <!-- Populated dynamically by app.js when RLS is active -->
             </div>
           </div>
 
@@ -303,8 +306,31 @@
                 </div>
               </div>
 
+              <!-- Watermark & Clickable DLQ Drawer -->
               <div class="stream-meta-strip">
-                <span>Watermark: 120s | DLQ: 3 dropped</span>
+                <span>Watermark: 120s</span>
+                <span aria-hidden="true">&bull;</span>
+                <span>SMS Cooldown: 15 min</span>
+                <span aria-hidden="true">&bull;</span>
+                <button
+                  type="button"
+                  id="dlqToggleBtn"
+                  class="btn-link-mono"
+                  aria-expanded="false"
+                  aria-controls="dlqPanel"
+                >
+                  DLQ: 3 dropped (Inspect)
+                </button>
+              </div>
+
+              <div id="dlqPanel" class="dlq-panel" hidden>
+                <div class="dlq-header">
+                  <span>Table: telemetry.late_events_dlq</span>
+                  <span>&gt; 120s late</span>
+                </div>
+                <div class="dlq-body" id="dlqList">
+                  <!-- Populated dynamically by app.js -->
+                </div>
               </div>
 
               <!-- Clear Demo Buttons -->
@@ -323,19 +349,28 @@
               <!-- Africa's Talking SMS Alert Log Box -->
               <article class="card">
                 <h3 class="card-title">Manager SMS Alert Log</h3>
-                <p class="card-hint" id="smsSubtitle">Automatic message sent via Africa's Talking when temperature crosses 8.0°C</p>
+                <p class="card-hint" id="smsSubtitle">Automatic message sent via Africa's Talking when temperature crosses 8.0°C (15-min cooldown prevents alert fatigue)</p>
                 <div class="sms-terminal" id="smsLogBox" aria-live="polite">
                   <!-- Populated dynamically by app.js -->
                 </div>
               </article>
 
-              <!-- Counter-Action Plan (Shown on Active Breach) -->
+              <!-- Counter-Action Plan + DPA s.35 Human Approval (Shown on Active Breach) -->
               <article class="card counter-card" id="counterActionCard" hidden>
                 <h3 class="card-title" id="counterActionTitle">How to Counter This Breach</h3>
                 <p class="card-hint">Immediate 3-step playbook for the branch and HQ:</p>
                 <ol class="action-list" id="counterActionList">
                   <!-- Populated dynamically by app.js -->
                 </ol>
+
+                <div class="approval-bar">
+                  <button type="button" id="approveActionBtn" class="btn-approve">
+                    Approve Action &amp; Log Audit (DPA s.35)
+                  </button>
+                  <div class="audit-log-box" id="auditLogBox" aria-live="polite" hidden>
+                    <!-- Populated when manager clicks Approve -->
+                  </div>
+                </div>
               </article>
             </div>
           </div>
