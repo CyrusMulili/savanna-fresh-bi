@@ -284,10 +284,12 @@
 
     // Screen B
     productChips: document.querySelectorAll(".chip[data-product]"),
+    chartCardTitle: document.getElementById("chartCardTitle"),
     chartCaption: document.getElementById("chartCaption"),
     branchScopeBadge: document.getElementById("branchScopeBadge"),
     branchBarChart: document.getElementById("branchBarChart"),
     rlsChartNotice: document.getElementById("rlsChartNotice"),
+    whyCardTitle: document.getElementById("whyCardTitle"),
     whyNarrativeText: document.getElementById("whyNarrativeText"),
     sqlToggleBtn: document.getElementById("sqlToggleBtn"),
     sqlPanel: document.getElementById("sqlPanel"),
@@ -460,8 +462,33 @@
   }
 
   // --------------------------------------------------------------------------
-  // Screen B Rendering (Bar Chart, RLS-Scoped Narrative, Dynamic SQL)
+  // Screen B Rendering (Executive Branch Share vs. RLS Produce Breakdown + SQL)
   // --------------------------------------------------------------------------
+  function getBranchProduceRows(branchId) {
+    const tomBranch = DATA.products.tomatoes.branches.find((b) => b.id === branchId);
+    const avoBranch = DATA.products.avocados.branches.find((b) => b.id === branchId);
+
+    let items = [
+      { id: "tomatoes", name: "Tomatoes", crates: tomBranch ? tomBranch.crates : 0 },
+      { id: "avocados", name: "Avocados", crates: avoBranch ? avoBranch.crates : 0 },
+    ];
+
+    if (state.selectedProduct !== "all") {
+      items = items.filter((item) => item.id === state.selectedProduct);
+    }
+
+    items.sort((a, b) => b.crates - a.crates);
+    const total = items.reduce((sum, item) => sum + item.crates, 0);
+
+    return {
+      total,
+      rows: items.map((item) => ({
+        ...item,
+        share: total > 0 ? Number(((item.crates / total) * 100).toFixed(1)) : 0,
+      })),
+    };
+  }
+
   function renderInvestigate() {
     const personaInfo = DATA.personas[state.persona] || DATA.personas.executive;
     const isRestricted = Boolean(personaInfo.branchId);
@@ -471,75 +498,158 @@
       chip.classList.toggle("active", chip.dataset.product === state.selectedProduct);
     });
 
-    dom.chartCaption.textContent = `Showing ${productData.label}`;
     dom.branchScopeBadge.textContent = isRestricted ? "1 Branch (RLS Active)" : "All 3 Branches";
     dom.branchScopeBadge.classList.toggle("rls-active-pill", isRestricted);
 
-    if (isRestricted) {
+    if (!isRestricted) {
+      // Executive Mode: Compare all 3 branches (GROUP BY b.branch_name)
+      dom.chartCardTitle.textContent = "Branch Spoilage Share";
+      dom.chartCaption.textContent = `Showing ${productData.label}`;
+      dom.rlsChartNotice.hidden = true;
+
+      dom.branchBarChart.innerHTML = productData.branches
+        .map((branch, idx) => {
+          const siteKey = branch.id.toLowerCase();
+          const hasLiveBreach =
+            state.siteState[siteKey] && state.siteState[siteKey].homeBreachActive;
+          const fillClass =
+            branch.isBreach || hasLiveBreach
+              ? "bar-fill-breach"
+              : idx === 1
+              ? "bar-fill-neutral"
+              : "bar-fill-muted";
+
+          return `
+            <div class="bar-row" data-branch="${branch.id}">
+              <div class="bar-row-head">
+                <span class="bar-branch-name">${branch.name}</span>
+                <span class="bar-stats">${branch.share}% <span class="bar-crates">(${branch.crates} crates)</span></span>
+              </div>
+              <div class="bar-track" role="progressbar" aria-valuenow="${branch.share}" aria-valuemin="0" aria-valuemax="100" aria-label="${branch.name} spoilage share">
+                <div class="bar-fill ${fillClass}" style="width: ${branch.share}%;"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      // Executive "Why?" card synced with Screen C live state
+      dom.whyCardTitle.textContent = "Why is spoilage high?";
+
+      const nakuruEntry = productData.branches[0];
+      const totalScopeCrates = state.selectedProduct === "all" ? "1,000" : "500";
+      const produceNote =
+        state.selectedProduct === "all"
+          ? `Across all produce, Nakuru accounts for <strong>${nakuruEntry.share}% (${nakuruEntry.crates} of ${totalScopeCrates} crates)</strong>.`
+          : `For <strong>${productData.label}</strong>, Nakuru accounts for <strong>${nakuruEntry.share}% (${nakuruEntry.crates} of ${totalScopeCrates} crates)</strong>.`;
+
+      const nakuruActive = state.siteState.nakuru.homeBreachActive;
+      const otherBreaches = ["thika", "nairobi"]
+        .filter((k) => state.siteState[k].homeBreachActive)
+        .map((k) => {
+          const s = DATA.stream.sites[k];
+          return `<strong>${s.branchName} (${s.unit})</strong> is also in live breach at <strong>${s.breach.currentAvg.toFixed(2)}°C</strong>`;
+        });
+
+      const nakuruStatusNote = nakuruActive
+        ? `<strong>Nakuru drives 62% of the total</strong> because cold-room unit <strong>CR-M118</strong> (compressor <strong>M-118</strong>) lost cooling.`
+        : `<strong>Nakuru drove 62% of today's total</strong> following the earlier <strong>M-118</strong> outage; <strong>CR-M118</strong> has since been restored to <strong>4.2°C</strong>.`;
+
+      const extraBreachNote =
+        otherBreaches.length > 0 ? ` Live alert: ${otherBreaches.join(" and ")}.` : "";
+
+      dom.whyNarrativeText.innerHTML = `
+        Overall spoilage climbed to <strong>14.2% (+4.4 pp vs baseline)</strong>.
+        ${nakuruStatusNote}
+        ${produceNote}${extraBreachNote}
+      `;
+    } else {
+      // Branch Manager (RLS) Mode: Show ONLY this branch's Tomatoes vs. Avocados breakdown (GROUP BY f.product_category)
       const hiddenNames = productData.branches
         .filter((b) => b.id !== personaInfo.branchId)
         .map((b) => b.name)
         .join(" and ");
       dom.rlsChartNotice.innerHTML = `<strong>Private Branch View:</strong> ${hiddenNames} are hidden because you are viewing as the ${personaInfo.branchName} Branch Manager.`;
       dom.rlsChartNotice.hidden = false;
-    } else {
-      dom.rlsChartNotice.hidden = true;
-    }
 
-    const visibleBranches = isRestricted
-      ? productData.branches.filter((b) => b.id === personaInfo.branchId)
-      : productData.branches;
+      const { total, rows } = getBranchProduceRows(personaInfo.branchId);
+      const siteKey = state.persona;
+      const siteInfo = DATA.stream.sites[siteKey];
+      const siteState = state.siteState[siteKey];
+      const isBranchBreaching = siteState.homeBreachActive;
+      const isElevated = siteKey === "nakuru" || isBranchBreaching;
 
-    dom.branchBarChart.innerHTML = visibleBranches
-      .map((branch, idx) => {
-        const fillClass = branch.isBreach
-          ? "bar-fill-breach"
-          : idx === 1
-          ? "bar-fill-neutral"
-          : "bar-fill-muted";
-
-        return `
-          <div class="bar-row" data-branch="${branch.id}">
-            <div class="bar-row-head">
-              <span class="bar-branch-name">${branch.name}</span>
-              <span class="bar-stats">${branch.share}% <span class="bar-crates">(${branch.crates} crates)</span></span>
-            </div>
-            <div class="bar-track" role="progressbar" aria-valuenow="${branch.share}" aria-valuemin="0" aria-valuemax="100" aria-label="${branch.name} spoilage share">
-              <div class="bar-fill ${fillClass}" style="width: ${branch.share}%;"></div>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-
-    // RLS-scoped narrative so branch managers never see other branches' figures
-    if (!isRestricted) {
-      const nakuruEntry = productData.branches[0];
-      const produceNote =
+      dom.chartCardTitle.textContent = `${personaInfo.branchName} Spoilage by Produce`;
+      dom.chartCaption.textContent =
         state.selectedProduct === "all"
-          ? `Across all produce, Nakuru accounts for <strong>${nakuruEntry.share}% (${nakuruEntry.crates} of 1,000 crates)</strong>.`
-          : `For <strong>${productData.label}</strong>, Nakuru accounts for <strong>${nakuruEntry.share}% (${nakuruEntry.crates} of 500 crates)</strong>.`;
+          ? `Showing ${personaInfo.branchName} breakdown (${total} spoiled crates)`
+          : `Showing ${personaInfo.branchName} — ${productData.label} only (${total} spoiled crates)`;
 
-      dom.whyNarrativeText.innerHTML = `
-        Overall spoilage climbed to <strong>14.2% (+4.4 pp vs baseline)</strong>.
-        <strong>Nakuru drives 62% of the total</strong> because cold-room unit <strong>M-118</strong> lost cooling.
-        ${produceNote}
-      `;
-    } else if (state.persona === "nakuru") {
-      const nakuruEntry = visibleBranches[0];
-      dom.whyNarrativeText.innerHTML = `
-        <strong>Nakuru's spoilage rate climbed to ${personaInfo.spoilageRate} (+8.8 pp vs baseline)</strong>
-        because cold-room unit <strong>M-118</strong> lost cooling.
-        For <strong>${productData.label}</strong>, Nakuru logged <strong>${nakuruEntry.crates} spoiled crates</strong> today.
-      `;
-    } else {
-      const branchEntry = visibleBranches[0];
-      const siteInfo = DATA.stream.sites[state.persona];
-      dom.whyNarrativeText.innerHTML = `
-        <strong>${personaInfo.branchName}'s spoilage rate is ${personaInfo.spoilageRate}</strong> (${personaInfo.spoilageDelta}).
-        Cold-room unit <strong>${siteInfo.unit}</strong> is operating normally within the 8.0°C limit.
-        For <strong>${productData.label}</strong>, ${personaInfo.branchName} logged <strong>${branchEntry.crates} spoiled crates</strong> today.
-      `;
+      dom.branchBarChart.innerHTML = rows
+        .map((row, idx) => {
+          const fillClass =
+            isElevated && idx === 0
+              ? "bar-fill-breach"
+              : idx === 0
+              ? "bar-fill-neutral"
+              : "bar-fill-muted";
+
+          return `
+            <div class="bar-row" data-produce="${row.id}">
+              <div class="bar-row-head">
+                <span class="bar-branch-name">${row.name}</span>
+                <span class="bar-stats">${row.share.toFixed(1)}% <span class="bar-crates">(${row.crates} crates)</span></span>
+              </div>
+              <div class="bar-track" role="progressbar" aria-valuenow="${row.share}" aria-valuemin="0" aria-valuemax="100" aria-label="${personaInfo.branchName} ${row.name} spoilage share">
+                <div class="bar-fill ${fillClass}" style="width: ${row.share}%;"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const breakdownText =
+        state.selectedProduct === "all"
+          ? `${personaInfo.branchName} logged <strong>${total} spoiled crates</strong> today (${rows
+              .map((r) => `<strong>${r.name} ${r.share.toFixed(1)}%</strong> (${r.crates})`)
+              .join(", ")}).`
+          : `For <strong>${productData.label}</strong>, ${personaInfo.branchName} logged <strong>${total} spoiled crates</strong> (100.0% of the filtered selection).`;
+
+      // Dynamic heading & RLS-strict narrative synced with Screen C live state
+      if (siteKey === "nakuru") {
+        dom.whyCardTitle.textContent = "Why is spoilage high?";
+        if (isBranchBreaching) {
+          dom.whyNarrativeText.innerHTML = `
+            <strong>Nakuru's spoilage rate climbed to 18.6% (+8.8 pp vs baseline)</strong> because cold-room unit <strong>CR-M118</strong> (compressor <strong>M-118</strong>) averaged <strong>9.48°C</strong> (&gt; 8.0°C).
+            ${breakdownText}
+          `;
+        } else {
+          dom.whyNarrativeText.innerHTML = `
+            <strong>Nakuru's spoilage rate reached 18.6% (+8.8 pp vs baseline)</strong> from the earlier <strong>M-118</strong> cooling fault, and <strong>CR-M118</strong> has now been restored to <strong>4.2°C</strong> (within the 8.0°C safe limit).
+            ${breakdownText}
+          `;
+        }
+      } else if (isBranchBreaching) {
+        dom.whyCardTitle.textContent = "Why is spoilage high?";
+        dom.whyNarrativeText.innerHTML = `
+          <strong>Live cold-room breach in ${personaInfo.branchName}:</strong> unit <strong>${siteInfo.unit}</strong> (compressor <strong>${siteInfo.compressor}</strong>) averaged <strong>${siteInfo.breach.currentAvg.toFixed(2)}°C</strong> (&gt; 8.0°C), putting <strong>${siteInfo.exposedItem}</strong> at risk.
+          Daily baseline rate was <strong>${personaInfo.spoilageRate}</strong> (${personaInfo.spoilageDelta}). ${breakdownText}
+        `;
+      } else if (siteKey === "thika") {
+        dom.whyCardTitle.textContent = "Branch Spoilage Summary";
+        dom.whyNarrativeText.innerHTML = `
+          <strong>Thika's spoilage rate is 11.4% (+1.6 pp vs baseline)</strong>.
+          Cold-room unit <strong>CR-T204</strong> is operating normally at <strong>4.1°C</strong> (within the 8.0°C safe limit).
+          ${breakdownText}
+        `;
+      } else {
+        dom.whyCardTitle.textContent = "Branch Spoilage Summary (On Target)";
+        dom.whyNarrativeText.innerHTML = `
+          <strong>Nairobi's spoilage rate is 9.2% (-0.6 pp vs baseline)</strong> — on target.
+          Cold-room unit <strong>CR-N102</strong> is operating normally at <strong>3.9°C</strong> (within the 8.0°C safe limit).
+          ${breakdownText}
+        `;
+      }
     }
 
     renderSqlBlock();
@@ -562,8 +672,10 @@
       ? `\n  AND f.product_category = '${productData.sqlFilter}'`
       : "";
 
+    const groupCol = isRestricted ? "f.product_category" : "b.branch_name";
+
     dom.sqlCodeBlock.innerHTML = `<span class="sql-kw">SELECT</span>
-  b.branch_name,
+  ${groupCol},
   <span class="sql-kw">SUM</span>(f.spoiled_crates) <span class="sql-kw">AS</span> spoiled_crates,
   <span class="sql-kw">ROUND</span>(100.0 * <span class="sql-kw">SUM</span>(f.spoiled_crates)
     / <span class="sql-kw">NULLIF</span>(<span class="sql-kw">SUM</span>(<span class="sql-kw">SUM</span>(f.spoiled_crates)) <span class="sql-kw">OVER</span> (), 0), 1) <span class="sql-kw">AS</span> share_pct
@@ -572,7 +684,7 @@
   <span class="sql-kw">ON</span> f.branch_id = b.branch_id
 <span class="sql-kw">WHERE</span> f.snapshot_date = <span class="sql-kw">CURRENT_DATE</span>
   <span class="sql-kw">AND</span> <span class="sql-highlight">${rlsPredicate}</span>${productClause}
-<span class="sql-kw">GROUP BY</span> b.branch_name
+<span class="sql-kw">GROUP BY</span> ${groupCol}
 <span class="sql-kw">ORDER BY</span> spoiled_crates <span class="sql-kw">DESC</span>;`;
   }
 
@@ -796,6 +908,7 @@
         const personaInfo = DATA.personas[state.persona] || DATA.personas.executive;
         if (personaInfo.branchId && chip.dataset.site !== state.persona) return;
         state.selectedSite = chip.dataset.site;
+        renderHeaderAndHome();
         renderStream();
       });
     });
@@ -812,6 +925,7 @@
         s.cooldownSuppressed = 0;
       }
       renderHeaderAndHome();
+      renderInvestigate();
       renderStream();
     });
 
@@ -823,6 +937,7 @@
       s.cooldownSuppressed = 0;
       s.approval = null;
       renderHeaderAndHome();
+      renderInvestigate();
       renderStream();
     });
 
@@ -840,6 +955,7 @@
         managerAlias: site.managerAlias,
       };
       renderHeaderAndHome();
+      renderInvestigate();
       renderStream();
     });
   }
